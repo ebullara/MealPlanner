@@ -118,10 +118,6 @@ export default function Planner() {
           <h1>Meal planner</h1>
           <p className="lede">Choose a recipe for each meal. The grocery list is built from the week.</p>
         </div>
-        <p className="count">
-          <strong>{meals}</strong>
-          <span>{meals === 1 ? 'meal planned' : 'meals planned'}</span>
-        </p>
       </header>
 
       <div className="layout">
