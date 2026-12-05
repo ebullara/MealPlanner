@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { formatAmount, type GroceryLine } from '../grocery';
 
+// The parent passes a grocery list already calculated from the current week and recipes.
 type GroceryListProps = {
   lines: GroceryLine[];
   mealCount: number;

@@ -6,6 +6,7 @@ import type { DayId, Recipe, SlotId, WeekPlan } from '../recipes';
 type Day = { id: DayId; label: string };
 type Slot = { id: SlotId; label: string };
 
+// The parent supplies the plan and callbacks; this component only renders and reports choices.
 type WeekProps = {
   plan: WeekPlan;
   recipes: Recipe[];
@@ -52,6 +53,7 @@ export default function Week({ plan, recipes, days, slots, mealCount, onAssign, 
         <section key={day.id} className="day" aria-label={day.label}>
           <h2>{day.label}</h2>
           {slots.map((slot) => {
+            // Find the selected recipe for its ingredient count; the plan stores only its id.
             const chosen = recipes.find((recipe) => recipe.id === plan[day.id][slot.id]) ?? null;
             return (
               <label key={slot.id} className="slot">

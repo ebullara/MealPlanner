@@ -2,6 +2,10 @@
 
 A week of meals is easy to picture and hard to shop for. This app keeps the plan in one place and builds the grocery list from the recipes you chose.
 
+**Live demo:** https://meal-planner-rho-ecru.vercel.app
+
+![Meal planner](docs/board.png)
+
 ## Stack
 
 - [React](https://react.dev/) for the interface

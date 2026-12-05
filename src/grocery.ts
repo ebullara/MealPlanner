@@ -4,6 +4,7 @@ export type GroceryLine = Ingredient & {
   recipes: string[];
 };
 
+// Build groceries from the selected recipes instead of maintaining a second, separate list.
 export function buildGroceryList(plan: WeekPlan, recipes: Recipe[]): GroceryLine[] {
   const totals = new Map<string, GroceryLine>();
 
@@ -20,6 +21,7 @@ export function buildGroceryList(plan: WeekPlan, recipes: Recipe[]): GroceryLine
 
 function addRecipe(totals: Map<string, GroceryLine>, recipe: Recipe) {
   for (const ingredient of recipe.ingredients) {
+    // Match names without regard to capitalization, but keep different units on separate lines.
     const key = `${ingredient.item.toLowerCase()}|${ingredient.unit}`;
     const existing = totals.get(key);
     if (!existing) {

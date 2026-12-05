@@ -9,12 +9,14 @@ import { usePrompt } from './components/PromptDialog';
 import RecipeBook from './components/RecipeBook';
 import Week from './components/Week';
 
+// Planner owns the shared recipe list and week; child panels receive them as props.
 export default function Planner() {
   const [plan, setPlan] = useState<WeekPlan>(emptyPlan);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [ready, setReady] = useState(false);
   const { confirm, alert, dialog } = usePrompt();
 
+  // Read browser storage after mount, then remove meal choices that point to missing recipes.
   useEffect(() => {
     const storedRecipes = loadRecipes();
     setRecipes(storedRecipes);
@@ -22,15 +24,18 @@ export default function Planner() {
     setReady(true);
   }, []);
 
+  // Wait until storage has loaded so the initial empty server state cannot overwrite it.
   useEffect(() => {
     if (!ready) return;
     savePlan(plan);
     saveRecipes(recipes);
   }, [plan, recipes, ready]);
 
+  // These are calculated from state rather than stored separately, keeping the panels in sync.
   const meals = plannedMealCount(plan);
   const groceries = useMemo(() => buildGroceryList(plan, recipes), [plan, recipes]);
 
+  // Add only starter ids that are not already present, preserving the user's recipes and order.
   function loadSampleRecipes() {
     setRecipes((current) => {
       const ids = new Set(current.map((recipe) => recipe.id));
@@ -71,6 +76,7 @@ export default function Planner() {
     setPlan((current) => withoutMissingRecipes(current, remaining));
   }
 
+  // The sample plan uses starter ids, so check the catalog before replacing the current week.
   async function loadSampleWeek() {
     const sample = samplePlan();
     const ids = new Set(recipes.map((recipe) => recipe.id));

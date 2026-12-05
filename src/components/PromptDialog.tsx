@@ -14,10 +14,12 @@ export type AlertOptions = {
   message: string;
 };
 
+// Keep each pending dialog request with the function that must be resolved when it closes.
 type Active =
   | { kind: 'confirm'; options: ConfirmOptions; resolve: (ok: boolean) => void }
   | { kind: 'alert'; options: AlertOptions; resolve: () => void };
 
+// These promise-based helpers let callers wait for the user's answer in normal event code.
 export function usePrompt() {
   const [active, setActive] = useState<Active | null>(null);
   const activeRef = useRef<Active | null>(null);
@@ -38,6 +40,7 @@ export function usePrompt() {
     });
   }, []);
 
+  // Resolve the waiting caller once, then clear the active dialog.
   function settle(ok: boolean) {
     const current = activeRef.current;
     if (!current) return;

@@ -26,8 +26,10 @@ export default function RecipeBook({ recipes, onSave, onRemove, onLoadSamples, o
   const [dropId, setDropId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // Keep the selected recipe itself derived from the shared list and the local editing id.
   const editing = recipes.find((recipe) => recipe.id === editingId) ?? null;
 
+  // Keep the existing id on edits so meal slots still refer to this recipe; new recipes get a fresh id.
   function handleSave(next: Draft) {
     onSave({
       id: next.id || crypto.randomUUID(),
@@ -207,10 +209,12 @@ export default function RecipeBook({ recipes, onSave, onRemove, onLoadSamples, o
   );
 }
 
+// Return a sorted copy so editing does not mutate the current form state.
 function sortIngredients(ingredients: Ingredient[]): Ingredient[] {
   return [...ingredients].sort((a, b) => a.item.localeCompare(b.item, undefined, { sensitivity: 'base' }));
 }
 
+// Suggestions are unique across recipes and compared case-insensitively.
 function ingredientNames(recipes: Recipe[]): string[] {
   const seen = new Set<string>();
   const names: string[] = [];
@@ -260,6 +264,7 @@ function IngredientField({
         <ul className="suggestions" role="listbox">
           {matches.map((item) => (
             <li key={item}>
+              {/* Keep focus long enough to choose a suggestion before the input's blur handler closes it. */}
               <button
                 type="button"
                 role="option"
@@ -296,6 +301,7 @@ function RecipeForm({
   }));
   const [error, setError] = useState('');
 
+  // Replace one ingredient in a copied array; other rows keep their current values.
   function updateIngredient(index: number, patch: Partial<Ingredient>) {
     setValues((current) => ({
       ...current,
@@ -305,6 +311,7 @@ function RecipeForm({
     }));
   }
 
+  // Validate the temporary form values before asking the parent to save the recipe.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = values.name.trim();

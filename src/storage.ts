@@ -1,8 +1,10 @@
 import { DAYS, SLOTS, emptyPlan, isRecipe, isWeekPlan, type Recipe, type WeekPlan } from './recipes';
 
+// Keep the two saved values separate so each loader can validate its own data.
 const PLAN_KEY = 'meal-planner.week';
 const RECIPE_KEY = 'meal-planner.recipes';
 
+// Parse stored JSON at the boundary and fall back to a valid empty plan if it is missing or malformed.
 export function loadPlan(): WeekPlan {
   if (typeof window === 'undefined') return emptyPlan();
   try {
@@ -38,6 +40,7 @@ export function saveRecipes(recipes: Recipe[]): void {
   localStorage.setItem(RECIPE_KEY, JSON.stringify(recipes));
 }
 
+// A meal may only keep an id that still exists in the recipe catalog.
 export function withoutMissingRecipes(plan: WeekPlan, recipes: Recipe[]): WeekPlan {
   const ids = new Set(recipes.map((recipe) => recipe.id));
   const next = emptyPlan();

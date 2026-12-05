@@ -1,3 +1,4 @@
+// These fixed lists drive the meal grid and also define its allowed TypeScript ids.
 export const DAYS = [
   { id: 'mon', label: 'Monday' },
   { id: 'tue', label: 'Tuesday' },
@@ -14,9 +15,11 @@ export const SLOTS = [
   { id: 'dinner', label: 'Dinner' },
 ] as const;
 
+// Derive the exact key types from the lists above to keep data and UI options aligned.
 export type DayId = (typeof DAYS)[number]['id'];
 export type SlotId = (typeof SLOTS)[number]['id'];
 
+// These shapes describe the data shared by the form, weekly plan, and grocery calculation.
 export type Ingredient = {
   item: string;
   amount: number;
@@ -161,6 +164,7 @@ export const STARTER_RECIPES: Recipe[] = [
   },
 ];
 
+// A blank week has every day and meal slot present, with no recipe selected.
 export function emptyPlan(): WeekPlan {
   return {
     mon: { breakfast: null, lunch: null, dinner: null },
@@ -189,6 +193,7 @@ export function emptyIngredient(): Ingredient {
   return { item: '', amount: 1, unit: 'count' };
 }
 
+// Saved JSON is unknown until every recipe and ingredient has passed these checks.
 export function isRecipe(value: unknown): value is Recipe {
   if (!value || typeof value !== 'object') return false;
   const recipe = value as Record<string, unknown>;
@@ -216,6 +221,7 @@ function isSlotId(value: unknown): value is SlotId {
   return SLOTS.some((slot) => slot.id === value);
 }
 
+// Check the nested day and meal keys before treating stored data as a complete week.
 export function isWeekPlan(value: unknown): value is WeekPlan {
   if (!value || typeof value !== 'object') return false;
   const plan = value as Record<string, unknown>;
